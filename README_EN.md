@@ -4,13 +4,13 @@
 
 Suno Song Workshop is an [Agent Skill](https://agentskills.io/) that helps an AI assistant guide you through [Suno](https://suno.com/create): choose an idea, prepare lyrics or instrumental music, describe the sound, generate, revise, and download or share.
 
-[中文说明](README.md) · [Read the Skill](SKILL.md) · [No-install prompt helper](playground/index.html) · [Issues](https://github.com/wanggaoxingnb-cyber/suno-song-workshop/issues)
+[中文说明](README.md) · [Try the prompt helper](https://wanggaoxingnb-cyber.github.io/suno-song-workshop/playground/) · [Read the Skill](SKILL.md) · [Issues](https://github.com/wanggaoxingnb-cyber/suno-song-workshop/issues)
 
 ## Two ways to try it
 
 ### No installation
 
-Download [`playground/index.html`](playground/index.html) and open it in a browser. Choose a theme and a sound, then copy the generated text into Suno.
+[Open the prompt helper online](https://wanggaoxingnb-cyber.github.io/suno-song-workshop/playground/), or download [`playground/index.html`](playground/index.html) and open it locally. Choose a theme and a sound, then copy the generated text into Suno.
 
 The helper only creates text prompts. It does **not** generate audio, require an API key, make network requests, or collect your input.
 

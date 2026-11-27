@@ -4,7 +4,7 @@
 
 这是一个面向新手的 [Agent Skill](https://agentskills.io/)，让 AI 助手一步一步带你使用 [Suno](https://suno.com/create)：选主题、写歌词、定风格、生成、修改、下载或分享。
 
-[English](README_EN.md) · [打开 Skill](SKILL.md) · [免安装小工具](playground/index.html) · [报告问题](https://github.com/wanggaoxingnb-cyber/suno-song-workshop/issues)
+[English](README_EN.md) · [在线试用小工具](https://wanggaoxingnb-cyber.github.io/suno-song-workshop/playground/) · [打开 Skill](SKILL.md) · [报告问题](https://github.com/wanggaoxingnb-cyber/suno-song-workshop/issues)
 
 ## 适合谁
 
@@ -20,7 +20,9 @@
 
 ### 方法一：直接用免安装小工具
 
-下载仓库中的 [`playground/index.html`](playground/index.html)，用浏览器打开，选择主题和风格，复制生成的文字到 [Suno](https://suno.com/create)。
+**[在线打开小工具](https://wanggaoxingnb-cyber.github.io/suno-song-workshop/playground/)**：选择主题和风格，复制生成的文字到 [Suno](https://suno.com/create)。
+
+也可以下载仓库中的 [`playground/index.html`](playground/index.html)，用浏览器离线打开。
 
 这个小工具只帮你组织歌曲描述、作词请求和风格提示，**不会生成音频**，不需要 API Key，不联网，也不收集输入。
 
