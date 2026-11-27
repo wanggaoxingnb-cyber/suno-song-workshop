@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="不用懂 AI 或乐理，整理第一段 Suno 歌曲描述、作词请求与风格提示。完全本地运行，不收集输入。">
+  <title>第一首歌 · Suno 新手提示词小工具</title>
+  <style>
+    :root { color-scheme: dark; --bg:#111315; --card:#1b1e21; --line:#343a3e; --text:#f5f2e9; --muted:#adb5b7; --accent:#f3b861; --accent-text:#241a0e; --ok:#a7d8b0; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--bg); color:var(--text); font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif; }
+    main { width:min(1080px,100% - 40px); margin:auto; padding:48px 0 64px; }
+    header { max-width:720px; margin-bottom:32px; }
+    .eyebrow { color:var(--accent); font-size:13px; letter-spacing:.12em; }
+    h1 { font-size:clamp(30px,5vw,48px); line-height:1.2; letter-spacing:-.03em; margin:12px 0 16px; }
+    h2 { font-size:20px; margin:0 0 20px; }
+    h3 { font-size:16px; margin:0 0 10px; }
+    p { margin:0 0 14px; }
+    a { color:var(--accent); }
+    .muted { color:var(--muted); }
+    .layout { display:grid; grid-template-columns:1fr 1fr; gap:20px; align-items:start; }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:24px; }
+    .step { color:var(--accent); font-size:12px; margin-right:8px; }
+    .examples { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 24px; }
+    button,.button { border:1px solid var(--line); border-radius:9px; background:#272c2f; color:var(--text); font:inherit; padding:10px 14px; cursor:pointer; min-height:44px; }
+    button:hover { border-color:var(--accent); }
+    button.primary,.button.primary { background:var(--accent); color:var(--accent-text); border-color:var(--accent); font-weight:600; }
+    .button { display:inline-flex; text-decoration:none; align-items:center; }
+    label,.label { display:block; margin:18px 0 7px; font-weight:600; font-size:14px; }
+    .hint { color:var(--muted); font-size:13px; font-weight:400; margin-top:3px; }
+    input,select,textarea { display:block; width:100%; padding:11px 12px; color:var(--text); background:#121517; border:1px solid var(--line); border-radius:8px; font:inherit; }
+    input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible { outline:3px solid var(--accent); outline-offset:3px; }
+    textarea { min-height:128px; resize:vertical; }
+    .choices { display:flex; flex-wrap:wrap; gap:8px; }
+    .choices label { display:flex; align-items:center; gap:7px; padding:8px 10px; border:1px solid var(--line); border-radius:9px; margin:0; font-weight:400; cursor:pointer; }
+    .choices input { width:auto; margin:0; accent-color:var(--accent); }
+    .two { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+    .output-wrap { margin-top:18px; }
+    textarea.output { min-height:200px; color:var(--text); background:#121517; }
+    .actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:14px; }
+    #status { color:var(--ok); min-height:1.65em; font-size:14px; margin-top:12px; }
+    .note { border-left:3px solid var(--accent); padding:2px 0 2px 14px; margin:18px 0; color:var(--muted); font-size:14px; }
+    footer { color:var(--muted); font-size:13px; margin-top:24px; }
+    [hidden] { display:none !important; }
+    @media (max-width:760px) { main { width:min(100% - 28px,600px); padding-top:30px; } .layout,.two { grid-template-columns:1fr; } .card { padding:20px; } }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="eyebrow">SUNO SONG WORKSHOP</div>
+    <h1>先不用懂音乐。<br>把你想做的歌说出来。</h1>
+    <p class="muted">选一个主题，填几个空，复制到 Suno。这里只整理文字提示，不生成音频，不联网，也不保存你的输入。</p>
+  </header>
+
+  <div class="examples" aria-label="试试示例">
+    <button type="button" data-example="birthday">试试：生日歌</button>
+    <button type="button" data-example="travel">试试：旅行歌</button>
+    <button type="button" data-example="focus">试试：阅读纯音乐</button>
+  </div>
+
+  <div class="layout">
+    <section class="card" aria-labelledby="input-title">
+      <h2 id="input-title"><span class="step">01</span>你想要怎样的歌？</h2>
+      <form id="song-form">
+        <fieldset style="border:0;padding:0;margin:0">
+          <legend class="label">你想从哪里开始？</legend>
+          <div class="choices">
+            <label><input type="radio" name="mode" value="simple" checked> 我没有歌词</label>
+            <label><input type="radio" name="mode" value="custom"> 我想自己写词</label>
+            <label><input type="radio" name="mode" value="instrumental"> 我想要纯音乐</label>
+          </div>
+        </fieldset>
+
+        <label for="topic">这首歌关于什么？
+          <span class="hint">一句话就行，例如“送给好朋友的生日祝福”。</span>
+        </label>
+        <textarea id="topic" name="topic" required placeholder="我想写一首……"></textarea>
+
+        <div id="lyrics-group" hidden>
+          <label for="lyrics">你的歌词 <span class="hint">可保留空行与 [Verse]、[Chorus] 标记。</span></label>
+          <textarea id="lyrics" placeholder="粘贴你自己的歌词；留空则会生成一份作词请求。"></textarea>
+        </div>
+
+        <div class="two">
+          <div>
+            <label for="mood">情绪</label>
+            <select id="mood">
+              <option value="温暖">温暖</option><option value="开心">开心</option><option value="治愈">治愈</option><option value="安静">安静</option><option value="有力量">有力量</option><option value="遗憾">遗憾</option>
+            </select>
+          </div>
+          <div>
+            <label for="genre">风格</label>
+            <select id="genre">
+              <option value="流行">流行</option><option value="民谣">民谣</option><option value="说唱">说唱</option><option value="摇滚">摇滚</option><option value="电子">电子</option><option value="不限，以自然耐听为主">不限风格</option>
+            </select>
+          </div>
+          <div id="voice-group">
+            <label for="voice">人声</label>
+            <select id="voice"><option value="不限人声">不限</option><option value="女声">女声</option><option value="男声">男声</option></select>
+          </div>
+          <div>
+            <label for="tempo">速度</label>
+            <select id="tempo"><option value="中速">中速</option><option value="慢速">慢速</option><option value="轻快">轻快</option><option value="不指定">不指定</option></select>
+          </div>
+        </div>
+
+        <label for="instruments">主要乐器 <span class="hint">不知道也可以不填。</span></label>
+        <input id="instruments" placeholder="例如：钢琴、原声吉他">
+
+        <div id="must-group">
+          <label for="must">必须出现的一句话 <span class="hint">可选。</span></label>
+          <input id="must" placeholder="例如：名字、祝福或一句口头禅">
+        </div>
+
+        <div class="actions">
+          <button class="primary" type="submit">生成我的提示词</button>
+          <button type="button" id="reset-button">重新开始</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="card" aria-labelledby="output-title">
+      <h2 id="output-title"><span class="step">02</span>复制到 Suno</h2>
+      <p class="muted" id="guide">先填左边，再点“生成我的提示词”。我们会告诉你下一步。</p>
+
+      <div class="output-wrap" id="description-wrap" hidden>
+        <h3 id="description-title">歌曲描述</h3>
+        <textarea class="output" id="description" readonly aria-label="歌曲描述"></textarea>
+        <div class="actions"><button type="button" data-copy="description">复制歌曲描述</button></div>
+      </div>
+
+      <div class="output-wrap" id="style-wrap" hidden>
+        <h3>风格提示</h3>
+        <textarea class="output" id="style" readonly aria-label="风格提示"></textarea>
+        <div class="actions"><button type="button" data-copy="style">复制风格提示</button></div>
+      </div>
+
+      <div class="output-wrap" id="lyrics-output-wrap" hidden>
+        <h3 id="lyrics-output-title">歌词</h3>
+        <textarea class="output" id="lyrics-output" readonly aria-label="歌词或作词请求"></textarea>
+        <div class="actions"><button type="button" data-copy="lyrics-output" id="copy-lyrics">复制歌词</button></div>
+      </div>
+
+      <div class="actions">
+        <a class="button primary" href="https://suno.com/create" target="_blank" rel="noopener noreferrer">打开 Suno 创作页 ↗</a>
+      </div>
+      <p class="note" id="next-step">Suno 的账号、积分和生成结果以官方页面为准。这个工具不会替你登录或创建歌曲。</p>
+      <div id="status" role="status" aria-live="polite"></div>
+    </section>
+  </div>
+
+  <footer>这是独立的文字辅助工具，不是 Suno 官方产品。公开分享、商用或正式发行前，请查看 Suno 当前使用规则。</footer>
+</main>
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const form = $('song-form');
+  const fields = ['topic', 'mood', 'genre', 'voice', 'tempo', 'instruments', 'must', 'lyrics'];
+  const value = id => $(id).value.trim();
+  const mode = () => new FormData(form).get('mode');
+
+  function updateMode() {
+    const current = mode();
+    const instrumental = current === 'instrumental';
+    $('lyrics-group').hidden = current !== 'custom';
+    $('voice-group').hidden = instrumental;
+    $('must-group').hidden = instrumental;
+    $('guide').textContent = current === 'simple'
+      ? '复制“歌曲描述”到 Suno 的简单模式，点击创建。'
+      : current === 'custom'
+        ? '在 Suno 选择“高级 / Custom”，分别粘贴歌词与风格。'
+        : '在 Suno 选择“纯音乐 / Instrumental”，把风格提示放入风格框。';
+  }
+
+  function describe() {
+    const topic = value('topic');
+    const current = mode();
+    const mood = value('mood');
+    const genre = value('genre').startsWith('不限') ? '风格不限，以自然耐听为主' : `${value('genre')}风格`;
+    const tempo = value('tempo') === '不指定' ? '速度不限' : value('tempo');
+    const instruments = value('instruments') ? `，主要使用${value('instruments')}` : '';
+    const must = value('must') ? `，歌词必须自然出现“${value('must')}”` : '';
+    if (current === 'instrumental') {
+      return `${topic}。${mood}、${tempo}的纯音乐，没有人声，${genre}${instruments}，适合完整聆听。`;
+    }
+    return `一首关于“${topic}”的中文歌曲，${genre}，${mood}、${tempo}，${value('voice')}${instruments}${must}，副歌自然好记。`;
+  }
+
+  function generate(event) {
+    event.preventDefault();
+    if (!value('topic')) {
+      $('topic').focus();
+      $('status').textContent = '先写一句你想做的歌，哪怕只有几个字。';
+      return;
+    }
+    const current = mode();
+    const description = describe();
+    $('description-wrap').hidden = current !== 'simple';
+    $('description').value = description;
+    $('style-wrap').hidden = current === 'simple';
+    $('style').value = description;
+    $('lyrics-output-wrap').hidden = current !== 'custom';
+    if (current === 'custom') {
+      const ownLyrics = value('lyrics');
+      $('lyrics-output').value = ownLyrics || `请为“${value('topic')}”写一首中文歌词，情绪${value('mood')}，${value('genre')}风格。${value('must') ? `必须出现“${value('must')}”。` : ''}\n包含 [Intro]、[Verse 1]、[Chorus]、[Verse 2]、[Bridge]、[Final Chorus]、[Outro]。句子自然、容易演唱，副歌重复核心句。不要解释，只给歌词。`;
+      $('lyrics-output-title').textContent = ownLyrics ? '你的歌词' : '作词请求';
+      $('copy-lyrics').textContent = ownLyrics ? '复制歌词' : '复制作词请求';
+      $('next-step').textContent = ownLyrics
+        ? '将“你的歌词”和“风格提示”分别粘贴到 Suno 自定义模式的对应框里。'
+        : '先把“作词请求”交给 AI 助手，得到歌词后，再将歌词与风格提示填入 Suno。';
+    } else {
+      $('next-step').textContent = current === 'simple'
+        ? '打开 Suno，在简单模式的歌曲描述框粘贴并创建。生成后，选你更喜欢的一版。'
+        : '打开 Suno，选择纯音乐 / Instrumental，粘贴风格提示并创建。';
+    }
+    $('status').textContent = '提示词已生成。每次生成的音乐可能不同，喜欢哪一版由你决定。';
+  }
+
+  async function copy(id) {
+    const text = $(id).value;
+    if (!text) { $('status').textContent = '请先生成提示词。'; return; }
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+      } else {
+        $(id).focus();
+        $(id).select();
+        const copied = document.execCommand('copy');
+        if (!copied) throw new Error('copy unavailable');
+        $(id).setSelectionRange(0, 0);
+      }
+      $('status').textContent = '已复制，可以粘贴到 Suno。';
+    } catch (_) {
+      $(id).focus();
+      $(id).select();
+      $('status').textContent = '请使用系统复制快捷键：Mac 为 Command+C，Windows 为 Ctrl+C。';
+    }
+  }
+
+  const examples = {
+    birthday: { mode:'simple', topic:'送给好朋友的生日祝福，谢谢一直陪伴', mood:'开心', genre:'流行', voice:'女声', tempo:'轻快', instruments:'原声吉他和钢琴', must:'新的一岁也要一起去看世界', lyrics:'' },
+    travel: { mode:'custom', topic:'一次没有赶景点的海边旅行', mood:'治愈', genre:'民谣', voice:'不限人声', tempo:'慢速', instruments:'原声吉他', must:'', lyrics:'' },
+    focus: { mode:'instrumental', topic:'夜间阅读和安静写作', mood:'安静', genre:'不限，以自然耐听为主', voice:'不限人声', tempo:'慢速', instruments:'柔和钢琴和轻吉他', must:'', lyrics:'' }
+  };
+
+  function applyExample(name) {
+    form.reset();
+    const data = examples[name];
+    const radio = document.querySelector(`input[name="mode"][value="${data.mode}"]`);
+    radio.checked = true;
+    fields.forEach(id => { $(id).value = data[id]; });
+    updateMode();
+    $('status').textContent = '示例已填好，可以修改，也可以直接生成。';
+  }
+
+  form.addEventListener('submit', generate);
+  form.addEventListener('change', event => { if (event.target.name === 'mode') updateMode(); });
+  $('reset-button').addEventListener('click', () => {
+    form.reset();
+    fields.forEach(id => { $(id).value = ''; });
+    $('description-wrap').hidden = true;
+    $('style-wrap').hidden = true;
+    $('lyrics-output-wrap').hidden = true;
+    ['description','style','lyrics-output'].forEach(id => { $(id).value = ''; });
+    updateMode();
+    $('guide').textContent = '先填左边，再点“生成我的提示词”。我们会告诉你下一步。';
+    $('next-step').textContent = 'Suno 的账号、积分和生成结果以官方页面为准。这个工具不会替你登录或创建歌曲。';
+    $('status').textContent = '已清空，可以从一个新想法开始。';
+    $('topic').focus();
+  });
+  document.querySelectorAll('[data-example]').forEach(button => button.addEventListener('click', () => applyExample(button.dataset.example)));
+  document.querySelectorAll('[data-copy]').forEach(button => button.addEventListener('click', () => copy(button.dataset.copy)));
+  updateMode();
+})();
+</script>
+</body>
+</html>
